@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161C">
+<title>Victoria Court — Inventory</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">VC</div>
+      <div class="brand-text">
+        <h1>Victoria Court</h1>
+        <p>Stock &amp; Inventory Ledger</p>
+      </div>
+    </div>
+    <form id="loginForm" autocomplete="on">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <div id="loginError" class="form-error" role="alert"></div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+    </form>
+    <p class="login-footnote">Access is restricted to designated Victoria Court personnel.</p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark small">VC</div>
+      <span>Victoria Court <em>Inventory</em></span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="inventory">Inventory</button>
+      <button class="tab" data-view="reports">Reports</button>
+      <button class="tab" data-view="history">History</button>
+      <button class="tab admin-only hidden" data-view="users">Personnel</button>
+      <button class="tab admin-only hidden" data-view="audit">Audit Log</button>
+    </nav>
+    <div class="topbar-user">
+      <button class="icon-btn" id="menuToggle" aria-label="Menu">☰</button>
+      <div class="user-chip" id="userChip">
+        <span class="user-name" id="userName">—</span>
+        <span class="role-badge" id="userRole">—</span>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <button id="changePassBtn">Change password</button>
+        <button id="logoutBtn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile nav -->
+  <nav class="tabs mobile-tabs" id="mobileTabs">
+    <button class="tab active" data-view="inventory">Inventory</button>
+    <button class="tab" data-view="reports">Reports</button>
+    <button class="tab" data-view="history">History</button>
+    <button class="tab admin-only hidden" data-view="users">Personnel</button>
+    <button class="tab admin-only hidden" data-view="audit">Audit</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- INVENTORY VIEW -->
+    <section id="view-inventory" class="view active">
+      <div class="view-toolbar">
+        <input type="search" id="searchInput" placeholder="Search items…" class="input-search">
+        <select id="categoryFilter" class="input-select"><option value="">All categories</option></select>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost admin-only hidden" id="addItemBtn">+ Add item</button>
+          <button class="btn btn-ghost" id="exportBtn">Export Excel</button>
+          <label class="btn btn-ghost admin-only hidden file-btn">
+            Import Excel
+            <input type="file" id="importInput" accept=".xlsx,.xls,.csv" hidden>
+          </label>
+          <button class="btn btn-gold admin-only hidden" id="closePeriodBtn">Close period</button>
+        </div>
+      </div>
+      <div id="importResult" class="banner hidden"></div>
+      <div class="table-wrap">
+        <table class="ledger" id="itemsTable">
+          <thead>
+            <tr>
+              <th>S/N</th><th>Item</th><th>Category</th>
+              <th>Opening</th><th>New</th><th>Total</th>
+              <th>Rate</th><th>Sold</th><th>Amount</th><th>Balance</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+      <div id="cardsWrap" class="cards-wrap"></div>
+    </section>
+
+    <!-- REPORTS VIEW -->
+    <section id="view-reports" class="view">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="panel-grid">
+        <div class="panel">
+          <h2>Low stock</h2>
+          <div id="lowStockList" class="mini-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Top selling</h2>
+          <div id="topSellingList" class="mini-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="view">
+      <div class="view-toolbar">
+        <input type="search" id="historyItemFilter" placeholder="Filter by item…" class="input-search">
+        <input type="date" id="historyFrom" class="input-select">
+        <input type="date" id="historyTo" class="input-select">
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" id="historySearchBtn">Filter</button>
+          <button class="btn btn-ghost" id="exportHistoryBtn">Export Excel</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead><tr><th>Period</th><th>Item</th><th>Opening</th><th>New</th><th>Total</th><th>Rate</th><th>Sold</th><th>Amount</th><th>Balance</th><th>Closed</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USERS VIEW -->
+    <section id="view-users" class="view">
+      <div class="view-toolbar">
+        <h2 class="view-title">Designated personnel</h2>
+        <div class="toolbar-actions"><button class="btn btn-gold" id="addUserBtn">+ Add personnel</button></div>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUDIT VIEW -->
+    <section id="view-audit" class="view">
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
